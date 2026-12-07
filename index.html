@@ -1,305 +1,378 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Appterofilia</title>
+<title>Haltera · Seguimiento metodológico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --c: #1f4fd1; --bg: #f4f6fb; --line: #d9deea; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: #1b1f2a; }
-  header { background: var(--c); color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
-  header h1 { margin: 0; font-size: 20px; }
-  main { max-width: 960px; margin: 0 auto; padding: 20px; }
-  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-bottom: 18px; }
-  h2 { margin: 0 0 12px; font-size: 18px; }
-  h3 { margin: 14px 0 8px; font-size: 15px; }
-  form.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end; }
-  label { font-size: 12px; color: #555; display: flex; flex-direction: column; gap: 4px; }
-  input, select { padding: 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
-  button { padding: 9px 14px; border: 0; border-radius: 6px; background: var(--c); color: #fff; font: inherit; cursor: pointer; }
-  button.sec { background: #e7ebf5; color: #1b1f2a; }
-  button.del { background: #d93b3b; padding: 5px 10px; font-size: 13px; }
-  button.small { padding: 5px 10px; font-size: 13px; }
-  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
-  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); }
-  th { background: #f0f3fa; }
-  nav { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
-  nav button { background: #e7ebf5; color: #1b1f2a; }
-  nav button.on { background: var(--c); color: #fff; }
-  .hidden { display: none; }
-  #msg { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #1b1f2a; color: #fff; padding: 10px 16px; border-radius: 8px; display: none; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+:root{
+  --navy:#1E3354; --navy2:#2A426A; --teal:#1F7A6C; --teal-d:#165A50; --mint:#8FD3C7;
+  --bg:#F3F1EC; --card:#FFFFFF; --line:#E7E3DA; --line2:#EFECE6;
+  --ink:#1C2B44; --muted:#5B6170; --muted2:#4B5563; --red:#B3261E;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Inter,system-ui,sans-serif;color:var(--ink)}
+a{color:var(--teal)} a:hover{color:var(--teal-d)}
+.app{min-height:100vh;display:flex;flex-wrap:wrap}
+aside{flex:1 1 240px;max-width:100%;background:var(--navy);padding:28px 16px 20px;display:flex;flex-direction:column;gap:28px}
+.brand{padding:0 4px}
+.brand-1{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:28px;letter-spacing:.02em;color:#fff;line-height:1}
+.brand-2{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:13px;letter-spacing:.14em;color:var(--mint);margin-top:8px}
+nav{display:flex;flex-direction:column;gap:4px}
+nav a{display:block;padding:12px 14px;border-radius:8px;font-size:14px;font-weight:500;color:#E6ECF5;text-decoration:none;cursor:pointer}
+nav a:hover{background:var(--navy2);color:#fff}
+nav a.on{background:var(--teal);color:#fff;font-weight:600}
+.sel-box{margin-top:auto;background:var(--navy2);border-radius:10px;padding:14px 16px}
+.sel-box label{font-size:12px;color:#C9D3E3;display:block;margin-bottom:6px}
+.sel-box select{width:100%;padding:8px;border-radius:6px;border:0;font:600 14px Inter,sans-serif;color:var(--ink)}
+main{flex:999 1 560px;min-width:0;padding:32px 40px 48px;display:flex;flex-direction:column;gap:20px}
+.head{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end}
+.kicker{font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--muted)}
+h1{margin:6px 0 0;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:40px;line-height:1.05;color:var(--navy)}
+h2{margin:0;font-size:17px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 24px}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.row > .card{min-width:0}
+.btn{min-height:40px;padding:0 16px;border-radius:8px;border:0;background:var(--navy);color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
+.btn.sec{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+.btn.teal{background:var(--teal)}
+.btn:disabled{opacity:.5;cursor:default}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.kpi.dark{background:var(--navy);border-color:var(--navy)}
+.kpi .l{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--muted2)}
+.kpi.dark .l,.kpi.dark .s{color:#C9D3E3}
+.kpi .v{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:40px;line-height:1.1;color:var(--navy);margin-top:8px}
+.kpi.dark .v{color:#fff}
+.kpi .s{font-size:12px;color:var(--muted);margin-top:4px}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted2);text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{font-size:13px;padding:12px 8px;border-bottom:1px solid var(--line2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto}
+.ok,.ko{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px}
+.ok{background:#DDF1EC;color:#17665A} .ko{background:#FBE3E3;color:#A8281F}
+.avatar{width:76px;height:76px;border-radius:50%;background:#DCE4EE;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:30px;color:var(--navy);overflow:hidden;flex:none}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.key{color:var(--red);font-weight:600}
+.les{border-radius:8px;padding:12px 14px;background:var(--bg)}
+.les.act{background:#FBEAEA;border:1px solid #F3C9C9}
+.les .t{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--muted2)}
+.les.act .t{color:#A8281F}
+.les .n{font-size:14px;font-weight:600;margin-top:4px}
+form.inline{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:14px}
+.f{display:flex;flex-direction:column;gap:4px}
+.f label{font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--muted2)}
+.f input,.f select{min-height:38px;padding:0 10px;border:1px solid var(--line);border-radius:8px;font:14px Inter,sans-serif;color:var(--ink);background:#fff}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font:600 13px Inter,sans-serif;color:var(--ink);cursor:pointer}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.lift{flex:1 1 260px}
+.lift .big{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:34px;color:var(--navy)}
+.muted{color:var(--muted);font-size:13px}
+.empty{color:var(--muted);font-size:13px;padding:12px 0}
+.modal-bg{position:fixed;inset:0;background:rgba(20,30,50,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:12px;padding:24px;width:min(440px,100%);display:flex;flex-direction:column;gap:12px}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--navy);color:#fff;padding:12px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;z-index:60}
+.toast.show{opacity:1}
+.toast.err{background:var(--red)}
 </style>
 </head>
 <body>
-<header>
-  <h1>Appterofilia</h1>
-  <button id="btnSalir" class="sec hidden">Cerrar sesión</button>
-</header>
-
-<main>
-  <!-- LOGIN -->
-  <section id="vistaLogin" class="card" style="max-width:380px;margin:40px auto;">
-    <h2>Iniciar sesión</h2>
-    <form id="formLogin" style="display:flex;flex-direction:column;gap:10px;">
-      <label>Email <input type="email" name="email" required></label>
-      <label>Contraseña <input type="password" name="password" required minlength="6"></label>
-      <div class="row">
-        <button type="submit">Entrar</button>
-        <button type="button" class="sec" id="btnRegistro">Crear cuenta</button>
-      </div>
-    </form>
-  </section>
-
-  <!-- APP -->
-  <section id="vistaApp" class="hidden">
-    <nav>
-      <button data-tab="deportistas" class="on">Deportistas</button>
-      <button data-tab="competiciones">Competiciones</button>
-      <button data-tab="participaciones">Participaciones</button>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <div class="brand-1">HALTERA</div>
+      <div class="brand-2">SEGUIMIENTO METODOLÓGICO</div>
+    </div>
+    <nav id="nav">
+      <a data-v="panel">Panel del atleta</a>
+      <a data-v="sesiones">Sesiones y ejercicios</a>
+      <a data-v="marcas">Toma de marcas</a>
+      <a data-v="pesaje">Pesaje y lesiones</a>
     </nav>
-
-    <!-- DEPORTISTAS -->
-    <div id="tab-deportistas" class="card">
-      <h2>Deportistas</h2>
-      <form id="formDep" class="grid">
-        <label>DNI <input name="dni" required></label>
-        <label>Nombre <input name="nombre" required></label>
-        <label>Apellidos <input name="apellidos"></label>
-        <label>Fecha nacimiento <input type="date" name="fecha_nacimiento"></label>
-        <label>Sexo
-          <select name="sexo"><option value="">—</option><option>Masculino</option><option>Femenino</option></select>
-        </label>
-        <button type="submit">Añadir</button>
-      </form>
-      <table><thead><tr><th>DNI</th><th>Nombre</th><th>Apellidos</th><th>Nacimiento</th><th>Sexo</th><th></th></tr></thead>
-        <tbody id="tablaDep"></tbody></table>
+    <div class="sel-box">
+      <label for="selAtleta">Atleta seleccionado</label>
+      <select id="selAtleta"></select>
     </div>
+  </aside>
+  <main id="main"><div class="empty">Cargando datos…</div></main>
+</div>
 
-    <!-- COMPETICIONES -->
-    <div id="tab-competiciones" class="card hidden">
-      <h2>Competiciones</h2>
-      <form id="formComp" class="grid">
-        <label>Nombre <input name="nombre" required></label>
-        <label>Fecha <input type="date" name="fecha" required></label>
-        <label>Tipo <input name="tipo" placeholder="Regional, nacional…"></label>
-        <button type="submit">Añadir</button>
-      </form>
-      <table><thead><tr><th>ID</th><th>Nombre</th><th>Fecha</th><th>Tipo</th><th></th></tr></thead>
-        <tbody id="tablaComp"></tbody></table>
+<div class="modal-bg" id="modal">
+  <form class="modal" id="formAtleta">
+    <h2 id="modalTitle">Nuevo atleta</h2>
+    <div class="f"><label>DNI (clave)</label><input name="dni" required></div>
+    <div class="f"><label>Nombre y apellidos</label><input name="nombre_apellidos" required></div>
+    <div class="f"><label>Fecha de nacimiento</label><input name="fecha_nacimiento" type="date"></div>
+    <div class="f"><label>Foto (URL)</label><input name="foto" type="url" placeholder="https://…"></div>
+    <div class="row" style="justify-content:flex-end">
+      <button type="button" class="btn sec" id="cancelModal">Cancelar</button>
+      <button class="btn">Guardar</button>
     </div>
+  </form>
+</div>
+<div class="toast" id="toast"></div>
 
-    <!-- PARTICIPACIONES Y TRAMOS -->
-    <div id="tab-participaciones" class="card hidden">
-      <h2>Participaciones</h2>
-      <label style="max-width:320px;">Competición <select id="selComp"></select></label>
+<script>
+// ===== Conexión con Supabase (proyecto appterofilia) =====
+const SUPABASE_URL = "https://iurmhedupqzgvkhqkzau.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml1cm1oZWR1cHF6Z3ZraHFremF1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1NzY5MTEsImV4cCI6MjExMTE1MjkxMX0.RcZ11pC98BqxpVd8XifDgaL0cKZeV-BjdQFejCPbmvo";
 
-      <h3>Inscribir deportista</h3>
-      <form id="formPart" class="grid">
-        <label>Deportista <select name="id_dep" id="selDep" required></select></label>
-        <label>Dorsal <input type="number" name="dorsal" min="1"></label>
-        <label>Posición <input type="number" name="posicion" min="1"></label>
-        <label>Hora inicio <input type="datetime-local" step="1" name="hora_inicio"></label>
-        <label>Hora fin <input type="datetime-local" step="1" name="hora_fin"></label>
-        <button type="submit">Guardar</button>
-      </form>
-      <table><thead><tr><th>Deportista</th><th>Dorsal</th><th>Posición</th><th>Tiempo total</th><th></th></tr></thead>
-        <tbody id="tablaPart"></tbody></table>
+async function db(path, opts = {}) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    ...opts,
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      "Content-Type": "application/json",
+      Prefer: opts.prefer || "return=representation",
+    },
+  });
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || res.statusText);
+  return res.status === 204 ? null : res.json();
+}
+const sel = (t, q = "") => db(`${t}?${q}`);
+const ins = (t, row) => db(t, { method: "POST", body: JSON.stringify(row) });
+const upsert = (t, row) => db(t, { method: "POST", body: JSON.stringify(row), prefer: "resolution=merge-duplicates,return=representation" });
+const upd = (t, q, row) => db(`${t}?${q}`, { method: "PATCH", body: JSON.stringify(row) });
 
-      <div id="bloqueTramos" class="hidden">
-        <h3 id="tituloTramos">Tramos</h3>
-        <form id="formTramo" class="grid">
-          <label>Ejercicio <input name="nombre_ej" required></label>
-          <label>Hora entrada <input type="datetime-local" step="1" name="hora_entrada"></label>
-          <label>Hora salida <input type="datetime-local" step="1" name="hora_salida"></label>
-          <button type="submit">Añadir tramo</button>
-        </form>
-        <table><thead><tr><th>Ejercicio</th><th>Entrada</th><th>Salida</th><th>Tiempo</th><th></th></tr></thead>
-          <tbody id="tablaTramo"></tbody></table>
+// ===== Utilidades =====
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = (n, d = 1) => n == null ? "—" : Number(n).toLocaleString("es-ES", { maximumFractionDigits: d });
+const fecha = (f) => f ? new Date(f + "T00:00").toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit", year: "numeric" }) : "—";
+const diaCorto = (f) => { const d = new Date(f + "T00:00"); return d.toLocaleDateString("es-ES", { weekday: "short" }).replace(".", "").replace(/^./, c => c.toUpperCase()) + " " + d.toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit" }); };
+const edad = (f) => { if (!f) return ""; const n = new Date(f), h = new Date(); let e = h.getFullYear() - n.getFullYear(); if (h < new Date(h.getFullYear(), n.getMonth(), n.getDate())) e--; return ` · ${e} años`; };
+const iniciales = (n) => n.split(" ").filter(Boolean).slice(0, 2).map(p => p[0]).join("").toUpperCase();
+function toast(msg, err) { const t = $("#toast"); t.textContent = msg; t.className = "toast show" + (err ? " err" : ""); setTimeout(() => t.className = "toast", 2500); }
+function head(kicker, title, actions = "") {
+  return `<div class="head"><div><div class="kicker">${kicker}</div><h1>${title}</h1></div><div class="row">${actions}</div></div>`;
+}
+
+// ===== Estado =====
+let atletas = [], dni = null, vista = "panel", fechaMarca = null;
+
+async function cargarAtletas() {
+  atletas = await sel("atleta", "order=nombre_apellidos");
+  if (!atletas.find(a => a.dni === dni)) dni = atletas[0]?.dni || null;
+  $("#selAtleta").innerHTML = atletas.map(a => `<option value="${esc(a.dni)}" ${a.dni === dni ? "selected" : ""}>${esc(a.nombre_apellidos)}</option>`).join("");
+}
+const atleta = () => atletas.find(a => a.dni === dni);
+
+async function render() {
+  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.v === vista));
+  const main = $("#main");
+  if (!dni) { main.innerHTML = head("ATLETA", "Sin atletas", `<button class="btn" onclick="abrirModal()">+ Nuevo atleta</button>`); return; }
+  try { main.innerHTML = await VISTAS[vista](); }
+  catch (e) { main.innerHTML = `<div class="card">Error al cargar datos: ${esc(e.message)}</div>`; }
+}
+
+// ===== Vistas =====
+const VISTAS = {
+  async panel() {
+    const a = atleta(), q = `dni=eq.${encodeURIComponent(dni)}`;
+    const [pes, marcas, ses, les] = await Promise.all([
+      sel("pesaje", q + "&order=fecha_pesaje.desc&limit=2"),
+      sel("toma_marcas", q + "&order=fecha_realizacion.desc&limit=1"),
+      sel("sesiones", q + "&select=*,ejercicios(movimientos_olimpicos,basicos_accesorios,rpe)&order=dia.desc"),
+      sel("lesion", q + "&order=fecha_lesion.desc"),
+    ]);
+    const p = pes[0], var_ = pes[1] ? p.peso - pes[1].peso : null, m = marcas[0];
+    const asis = ses.filter(s => s.asistencia).length;
+    const foto = a.foto ? `<img src="${esc(a.foto)}" alt="">` : iniciales(a.nombre_apellidos);
+    return head("ATLETA", "Panel del atleta",
+      `<button class="btn sec" onclick="abrirModal(true)">Editar atleta</button><button class="btn" onclick="abrirModal()">+ Nuevo atleta</button>`) + `
+    <section class="card row" style="align-items:center;justify-content:space-between;gap:24px">
+      <div class="row" style="align-items:center;gap:20px">
+        <div class="avatar">${foto}</div>
+        <div><div style="font-size:20px;font-weight:600">${esc(a.nombre_apellidos)}</div>
+        <div class="muted" style="margin-top:6px">Fecha de nacimiento: ${fecha(a.fecha_nacimiento)}${edad(a.fecha_nacimiento)}</div></div>
       </div>
-    </div>
-  </section>
-</main>
-<div id="msg"></div>
+      <div style="display:grid;grid-template-columns:auto auto;column-gap:40px;row-gap:8px;font-size:13px">
+        <div class="muted">DNI <span class="key">(clave)</span></div><div style="font-weight:600">${esc(a.dni)}</div>
+        <div class="muted">Lesiones registradas</div><div style="font-weight:700;color:var(--red)">${les.length}</div>
+      </div>
+    </section>
+    <section class="kpis">
+      <div class="kpi"><div class="l">ÚLTIMO PESAJE</div><div class="v">${p ? num(p.peso) + " kg" : "—"}</div><div class="s">${p ? fecha(p.fecha_pesaje) : "Sin pesajes"}${var_ != null ? " · " + (var_ > 0 ? "+" : "−") + num(Math.abs(var_)) + " kg" : ""}</div></div>
+      <div class="kpi"><div class="l">SENTADILLA · MÁX</div><div class="v">${m ? num(m.max_carga_sentadilla) + " kg" : "—"}</div><div class="s">${m ? (m.n_intentos_sentadilla ?? 0) + " intentos · " + fecha(m.fecha_realizacion) : "Sin marcas"}</div></div>
+      <div class="kpi"><div class="l">PESO MUERTO · MÁX</div><div class="v">${m ? num(m.max_carga_peso_muerto) + " kg" : "—"}</div><div class="s">${m ? (m.n_intentos_peso_muerto ?? 0) + " intentos · " + fecha(m.fecha_realizacion) : "Sin marcas"}</div></div>
+      <div class="kpi"><div class="l">PRESS DE BANCA · MÁX</div><div class="v">${m ? num(m.max_carga_press_banca) + " kg" : "—"}</div><div class="s">${m ? (m.n_intentos_press_banca ?? 0) + " intentos · " + fecha(m.fecha_realizacion) : "Sin marcas"}</div></div>
+      <div class="kpi dark"><div class="l">ASISTENCIA</div><div class="v">${asis} / ${ses.length}</div><div class="s">sesiones · ${ses.length ? Math.round(asis * 100 / ses.length) : 0} %</div></div>
+    </section>
+    <div class="row">
+      <section class="card" style="flex:3 1 480px">
+        <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><h2>Últimas sesiones</h2><a href="#sesiones">Ver todas</a></div>
+        ${tablaSesiones(ses.slice(0, 5))}
+      </section>
+      <section class="card" style="flex:2 1 320px;display:flex;flex-direction:column;gap:12px">
+        <div class="row" style="justify-content:space-between;align-items:center"><h2>Lesiones</h2><a href="#pesaje">Historial</a></div>
+        ${les.length ? les.slice(0, 3).map((l, i) => `<div class="les ${i === 0 ? "act" : ""}"><div class="t">${i === 0 ? "MÁS RECIENTE" : "ANTERIOR"} · ${fecha(l.fecha_lesion)}</div><div class="n">${esc(l.tipo_lesion)}</div></div>`).join("") : `<div class="empty">Sin lesiones registradas.</div>`}
+      </section>
+    </div>`;
+  },
 
-<script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+  async sesiones() {
+    const q = `dni=eq.${encodeURIComponent(dni)}`;
+    const [ses, ejs] = await Promise.all([
+      sel("sesiones", q + "&select=*,ejercicios(movimientos_olimpicos,basicos_accesorios,rpe)&order=dia.desc"),
+      sel("ejercicios", q + "&order=id_ejercicio"),
+    ]);
+    const nombreEj = (e) => [e.movimientos_olimpicos, e.basicos_accesorios].filter(Boolean).join(" + ");
+    return head("ATLETA · SESIONES", "Sesiones y ejercicios") + `
+    <section class="card">
+      <h2>Sesiones</h2>
+      ${tablaSesiones(ses)}
+      <form class="inline" onsubmit="guardarSesion(event)">
+        <div class="f"><label>Día</label><input name="dia" type="date" required></div>
+        <div class="f"><label>Orientación</label><input name="orientacion" placeholder="Técnica arrancada"></div>
+        <div class="f"><label>Duración (min)</label><input name="duracion" type="number" min="0" style="width:110px"></div>
+        <div class="f"><label>Asistencia</label><select name="asistencia"><option value="true">Asistió</option><option value="false">Falta</option></select></div>
+        <div class="f"><label>Ejercicio</label><select name="id_ejercicio"><option value="">—</option>${ejs.map(e => `<option value="${e.id_ejercicio}">${esc(nombreEj(e))}</option>`).join("")}</select></div>
+        <button class="btn">+ Nueva sesión</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Ejercicios</h2>
+      <div class="scroll"><table><thead><tr><th>Movimientos olímpicos</th><th>Básicos y accesorios</th><th>RPE (1–10)</th></tr></thead><tbody>
+      ${ejs.map(e => `<tr><td>${esc(e.movimientos_olimpicos) || "—"}</td><td>${esc(e.basicos_accesorios) || "—"}</td><td>${e.rpe ?? "—"}</td></tr>`).join("") || `<tr><td colspan="3" class="empty">Sin ejercicios.</td></tr>`}
+      </tbody></table></div>
+      <form class="inline" onsubmit="guardarEjercicio(event)">
+        <div class="f"><label>Movimiento olímpico</label><select name="movimientos_olimpicos"><option value="">—</option><option>Arrancada</option><option>Dos tiempos</option><option>Cargada</option><option>Envión</option></select></div>
+        <div class="f"><label>Básico / accesorio</label><input name="basicos_accesorios" placeholder="Squat, deadlift, row…"></div>
+        <div class="f"><label>RPE (1–10)</label><input name="rpe" type="number" min="1" max="10" style="width:90px"></div>
+        <button class="btn">+ Añadir ejercicio</button>
+      </form>
+      <p class="muted" style="margin:12px 0 0">RPE = esfuerzo percibido (escala 1–10).</p>
+    </section>`;
+  },
 
-// Clave pública (publishable): se puede poner en el código; los datos los protege RLS.
-const supabase = createClient(
-  'https://iurmhedupqzgvkhqkzau.supabase.co',
-  'sb_publishable_osxdjx1ZxxMmXYxTax73jQ_q_IRZ0RD'
-);
+  async marcas() {
+    const q = `dni=eq.${encodeURIComponent(dni)}`;
+    const tomas = await sel("toma_marcas", q + "&order=fecha_realizacion.desc");
+    if (!tomas.find(t => t.fecha_realizacion === fechaMarca)) fechaMarca = tomas[0]?.fecha_realizacion || null;
+    const t = tomas.find(t => t.fecha_realizacion === fechaMarca);
+    const anterior = tomas[tomas.indexOf(t) + 1];
+    let cards = `<div class="empty">Todavía no hay tomas de marcas. Crea una con el botón de arriba.</div>`;
+    if (t) {
+      const qf = q + `&fecha_realizacion=eq.${fechaMarca}&order=n_intento`;
+      const [sen, pm, pb] = await Promise.all([sel("sentadilla", qf), sel("peso_muerto", qf), sel("press_banca", qf)]);
+      const lift = (nombre, filas, max, prev) => {
+        const dif = prev == null || max == null ? "" : max - prev === 0 ? "= anterior" : (max > prev ? "+" : "−") + num(Math.abs(max - prev)) + " kg";
+        return `<section class="card lift"><div class="row" style="justify-content:space-between"><h2>${nombre}</h2><span class="muted">${filas.length} intentos</span></div>
+        <div class="kicker" style="margin-top:10px">MÁX. CARGA VÁLIDA</div><div class="big">${max != null ? num(max) + " kg" : "—"} <span class="muted">${dif}</span></div>
+        <table><thead><tr><th>Nº intento</th><th>Carga</th><th>Validez</th></tr></thead><tbody>
+        ${filas.map(f => `<tr><td>${f.n_intento}</td><td>${num(f.carga)} kg</td><td><span class="${f.validez ? "ok" : "ko"}">${f.validez ? "Válido" : "Nulo"}</span></td></tr>`).join("") || `<tr><td colspan="3" class="empty">Sin intentos.</td></tr>`}
+        </tbody></table></section>`;
+      };
+      cards = `<div class="row">
+        ${lift("Sentadilla", sen, t.max_carga_sentadilla, anterior?.max_carga_sentadilla)}
+        ${lift("Peso muerto", pm, t.max_carga_peso_muerto, anterior?.max_carga_peso_muerto)}
+        ${lift("Press de banca", pb, t.max_carga_press_banca, anterior?.max_carga_press_banca)}
+      </div>
+      <section class="card"><h2>Registrar intento · ${fecha(fechaMarca)}</h2>
+        <form class="inline" onsubmit="guardarIntento(event)">
+          <div class="f"><label>Ejercicio</label><select name="tabla"><option value="sentadilla">Sentadilla</option><option value="peso_muerto">Peso muerto</option><option value="press_banca">Press de banca</option></select></div>
+          <div class="f"><label>Nº intento</label><input name="n_intento" type="number" min="1" required style="width:100px"></div>
+          <div class="f"><label>Carga (kg)</label><input name="carga" type="number" step="0.5" min="0" required style="width:110px"></div>
+          <div class="f"><label>Validez</label><select name="validez"><option value="true">Válido</option><option value="false">Nulo</option></select></div>
+          <button class="btn teal">Guardar intento</button>
+        </form></section>`;
+    }
+    return head("ATLETA · EVALUACIÓN", "Toma de marcas",
+      `<form class="row" style="align-items:flex-end;gap:8px" onsubmit="nuevaToma(event)"><div class="f"><label>Fecha</label><input name="fecha" type="date" required></div><button class="btn">+ Nueva toma de marcas</button></form>`) + `
+    <div class="tabs">${tomas.map(x => `<button class="tab ${x.fecha_realizacion === fechaMarca ? "on" : ""}" onclick="fechaMarca='${x.fecha_realizacion}';render()">${fecha(x.fecha_realizacion)}</button>`).join("")}</div>
+    ${cards}`;
+  },
 
-const $ = (id) => document.getElementById(id);
-const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const toISO = (v) => v ? new Date(v).toISOString() : null;
-const hora = (v) => v ? new Date(v).toLocaleTimeString('es-ES') : '';
-const datos = (form) => Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, v === '' ? null : v]));
+  async pesaje() {
+    const q = `dni=eq.${encodeURIComponent(dni)}`;
+    const [pes, les] = await Promise.all([sel("pesaje", q + "&order=fecha_pesaje.desc"), sel("lesion", q + "&order=fecha_lesion.desc")]);
+    return head("ATLETA · CONTROL", "Pesaje y lesiones") + `
+    <div class="row">
+      <section class="card" style="flex:1 1 380px"><h2>Pesaje</h2>
+        <form class="inline" onsubmit="guardarPesaje(event)">
+          <div class="f"><label>Fecha pesaje</label><input name="fecha_pesaje" type="date" required></div>
+          <div class="f"><label>Peso (kg)</label><input name="peso" type="number" step="0.1" min="0" required style="width:110px"></div>
+          <button class="btn">Registrar</button>
+        </form>
+        <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Fecha</th><th>Peso</th><th>Variación</th></tr></thead><tbody>
+        ${pes.map((p, i) => { const prev = pes[i + 1]; const v = prev ? p.peso - prev.peso : null;
+          return `<tr><td>${fecha(p.fecha_pesaje)}</td><td>${num(p.peso)} kg</td><td>${v == null ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + num(Math.abs(v)) + " kg"}</td></tr>`; }).join("") || `<tr><td colspan="3" class="empty">Sin pesajes.</td></tr>`}
+        </tbody></table></div>
+      </section>
+      <section class="card" style="flex:1 1 380px;display:flex;flex-direction:column;gap:12px"><h2>Lesiones</h2>
+        <form class="inline" style="margin-top:0" onsubmit="guardarLesion(event)">
+          <div class="f"><label>Fecha de la lesión</label><input name="fecha_lesion" type="date" required></div>
+          <div class="f" style="flex:1"><label>Tipo de lesión</label><input name="tipo_lesion" required></div>
+          <button class="btn">Registrar</button>
+        </form>
+        ${les.map((l, i) => `<div class="les ${i === 0 ? "act" : ""}"><div class="t">${fecha(l.fecha_lesion)}</div><div class="n">${esc(l.tipo_lesion)}</div></div>`).join("") || `<div class="empty">Sin lesiones registradas.</div>`}
+      </section>
+    </div>`;
+  },
+};
 
-function aviso(texto) {
-  const m = $('msg'); m.textContent = texto; m.style.display = 'block';
-  clearTimeout(aviso.t); aviso.t = setTimeout(() => m.style.display = 'none', 3000);
+function tablaSesiones(ses) {
+  if (!ses.length) return `<div class="empty">Sin sesiones registradas.</div>`;
+  return `<div class="scroll"><table><thead><tr><th>Día</th><th>Orientación</th><th>Duración</th><th>Ejercicio</th><th>RPE (1–10)</th><th>Asistencia</th></tr></thead><tbody>
+  ${ses.map(s => { const e = s.ejercicios; const ej = e ? [e.movimientos_olimpicos, e.basicos_accesorios].filter(Boolean).join(" + ") : "—";
+    return `<tr><td>${diaCorto(s.dia)}</td><td>${esc(s.orientacion) || "—"}</td><td>${s.duracion ? s.duracion + " min" : "—"}</td><td>${esc(ej)}</td><td>${s.asistencia && e?.rpe ? e.rpe : "—"}</td><td><span class="${s.asistencia ? "ok" : "ko"}">${s.asistencia ? "Asistió" : "Falta"}</span></td></tr>`; }).join("")}
+  </tbody></table></div>`;
 }
-function ok(error, texto) {
-  if (error) { aviso('Error: ' + error.message); return false; }
-  if (texto) aviso(texto);
-  return true;
-}
 
-// ---------- SESIÓN ----------
-$('formLogin').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const { email, password } = datos(e.target);
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  ok(error);
-});
-$('btnRegistro').addEventListener('click', async () => {
-  const { email, password } = datos($('formLogin'));
-  if (!email || !password) return aviso('Escribe email y contraseña');
-  const { error } = await supabase.auth.signUp({ email, password });
-  ok(error, 'Cuenta creada. Revisa tu email para confirmarla.');
-});
-$('btnSalir').addEventListener('click', () => supabase.auth.signOut());
+// ===== Guardar datos =====
+const datos = (ev) => Object.fromEntries(new FormData(ev.target));
+const vacioANull = (o) => { for (const k in o) if (o[k] === "") o[k] = null; return o; };
+async function guardar(fn, okMsg) { try { await fn(); toast(okMsg); await render(); } catch (e) { toast("Error: " + e.message, true); } }
 
-supabase.auth.onAuthStateChange((_evento, sesion) => {
-  const dentro = !!sesion;
-  $('vistaLogin').classList.toggle('hidden', dentro);
-  $('vistaApp').classList.toggle('hidden', !dentro);
-  $('btnSalir').classList.toggle('hidden', !dentro);
-  if (dentro) cargarTodo();
-});
+window.guardarSesion = (ev) => { ev.preventDefault(); const d = vacioANull(datos(ev)); d.dni = dni; d.asistencia = d.asistencia === "true"; guardar(() => ins("sesiones", d), "Sesión guardada"); };
+window.guardarEjercicio = (ev) => { ev.preventDefault(); const d = vacioANull(datos(ev)); d.dni = dni; guardar(() => ins("ejercicios", d), "Ejercicio añadido"); };
+window.guardarPesaje = (ev) => { ev.preventDefault(); const d = datos(ev); d.dni = dni; guardar(() => upsert("pesaje", d), "Pesaje registrado"); };
+window.guardarLesion = (ev) => { ev.preventDefault(); const d = datos(ev); d.dni = dni; guardar(() => upsert("lesion", d), "Lesión registrada"); };
+window.nuevaToma = (ev) => { ev.preventDefault(); const f = datos(ev).fecha;
+  guardar(async () => { await upsert("toma_marcas", { dni, fecha_realizacion: f }); fechaMarca = f; }, "Toma de marcas creada"); };
+window.guardarIntento = (ev) => { ev.preventDefault(); const d = datos(ev); const tabla = d.tabla;
+  const fila = { dni, fecha_realizacion: fechaMarca, n_intento: +d.n_intento, carga: +d.carga, validez: d.validez === "true" };
+  guardar(async () => {
+    await upsert(tabla, fila);
+    // Recalcula en TOMA DE MARCAS la máxima carga válida y el nº de intentos de ese ejercicio
+    const filas = await sel(tabla, `dni=eq.${encodeURIComponent(dni)}&fecha_realizacion=eq.${fechaMarca}`);
+    const validas = filas.filter(f => f.validez).map(f => +f.carga);
+    await upd("toma_marcas", `dni=eq.${encodeURIComponent(dni)}&fecha_realizacion=eq.${fechaMarca}`,
+      { [`max_carga_${tabla}`]: validas.length ? Math.max(...validas) : null, [`n_intentos_${tabla}`]: filas.length });
+  }, "Intento guardado");
+};
 
-// ---------- PESTAÑAS ----------
-document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
-  ['deportistas', 'competiciones', 'participaciones'].forEach(t =>
-    $('tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
-}));
+// ===== Modal atleta =====
+let editando = false;
+window.abrirModal = (editar = false) => {
+  editando = editar; const f = $("#formAtleta"); f.reset();
+  $("#modalTitle").textContent = editar ? "Editar atleta" : "Nuevo atleta";
+  f.dni.readOnly = editar;
+  if (editar) { const a = atleta(); for (const k of ["dni", "nombre_apellidos", "fecha_nacimiento", "foto"]) f[k].value = a[k] || ""; }
+  $("#modal").classList.add("open");
+};
+$("#cancelModal").onclick = () => $("#modal").classList.remove("open");
+$("#formAtleta").onsubmit = async (ev) => {
+  ev.preventDefault(); const d = vacioANull(datos(ev));
+  try {
+    if (editando) await upd("atleta", `dni=eq.${encodeURIComponent(d.dni)}`, d); else await ins("atleta", d);
+    dni = d.dni; $("#modal").classList.remove("open"); await cargarAtletas(); await render(); toast("Atleta guardado");
+  } catch (e) { toast("Error: " + e.message, true); }
+};
 
-async function cargarTodo() { await cargarDeportistas(); await cargarCompeticiones(); }
-
-// ---------- DEPORTISTAS ----------
-async function cargarDeportistas() {
-  const { data, error } = await supabase.from('deportista').select('*').order('apellidos');
-  if (!ok(error)) return;
-  $('tablaDep').innerHTML = data.map(d => `<tr>
-    <td>${esc(d.dni)}</td><td>${esc(d.nombre)}</td><td>${esc(d.apellidos)}</td>
-    <td>${esc(d.fecha_nacimiento)}</td><td>${esc(d.sexo)}</td>
-    <td><button class="del" data-dni="${esc(d.dni)}">Borrar</button></td></tr>`).join('');
-  $('selDep').innerHTML = data.map(d =>
-    `<option value="${esc(d.dni)}">${esc(d.nombre)} ${esc(d.apellidos)}</option>`).join('');
-}
-$('formDep').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const { error } = await supabase.from('deportista').insert(datos(e.target));
-  if (ok(error, 'Deportista añadido')) { e.target.reset(); cargarDeportistas(); }
-});
-$('tablaDep').addEventListener('click', async (e) => {
-  const dni = e.target.dataset.dni; if (!dni) return;
-  if (!confirm('¿Borrar este deportista y todas sus participaciones?')) return;
-  const { error } = await supabase.from('deportista').delete().eq('dni', dni);
-  if (ok(error, 'Borrado')) { cargarDeportistas(); cargarParticipaciones(); }
-});
-
-// ---------- COMPETICIONES ----------
-async function cargarCompeticiones() {
-  const { data, error } = await supabase.from('competicion').select('*').order('fecha', { ascending: false });
-  if (!ok(error)) return;
-  $('tablaComp').innerHTML = data.map(c => `<tr>
-    <td>${c.id_comp}</td><td>${esc(c.nombre)}</td><td>${esc(c.fecha)}</td><td>${esc(c.tipo)}</td>
-    <td><button class="del" data-id="${c.id_comp}">Borrar</button></td></tr>`).join('');
-  const actual = $('selComp').value;
-  $('selComp').innerHTML = data.map(c =>
-    `<option value="${c.id_comp}">${esc(c.nombre)} (${esc(c.fecha)})</option>`).join('');
-  if (actual && data.some(c => String(c.id_comp) === actual)) $('selComp').value = actual;
-  cargarParticipaciones();
-}
-$('formComp').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const { error } = await supabase.from('competicion').insert(datos(e.target));
-  if (ok(error, 'Competición añadida')) { e.target.reset(); cargarCompeticiones(); }
-});
-$('tablaComp').addEventListener('click', async (e) => {
-  const id = e.target.dataset.id; if (!id) return;
-  if (!confirm('¿Borrar esta competición y todas sus participaciones?')) return;
-  const { error } = await supabase.from('competicion').delete().eq('id_comp', id);
-  if (ok(error, 'Borrada')) cargarCompeticiones();
-});
-
-// ---------- PARTICIPACIONES ----------
-let partActual = null; // { id_dep, id_comp, nombre }
-
-async function cargarParticipaciones() {
-  const idComp = $('selComp').value;
-  $('bloqueTramos').classList.add('hidden'); partActual = null;
-  if (!idComp) { $('tablaPart').innerHTML = ''; return; }
-  const { data, error } = await supabase.from('participacion')
-    .select('*, deportista(nombre, apellidos)').eq('id_comp', idComp).order('posicion');
-  if (!ok(error)) return;
-  $('tablaPart').innerHTML = data.map(p => {
-    const nombre = `${p.deportista?.nombre ?? ''} ${p.deportista?.apellidos ?? ''}`;
-    return `<tr>
-      <td>${esc(nombre)}</td><td>${esc(p.dorsal)}</td><td>${esc(p.posicion)}</td><td>${esc(p.tiempo_total)}</td>
-      <td class="row">
-        <button class="small" data-tramos="${esc(p.id_dep)}" data-nombre="${esc(nombre)}">Tramos</button>
-        <button class="del" data-borrar="${esc(p.id_dep)}">Borrar</button>
-      </td></tr>`;
-  }).join('');
-}
-$('selComp').addEventListener('change', cargarParticipaciones);
-
-$('formPart').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const idComp = $('selComp').value;
-  if (!idComp) return aviso('Primero crea una competición');
-  const d = datos(e.target);
-  const fila = { ...d, id_comp: Number(idComp), hora_inicio: toISO(d.hora_inicio), hora_fin: toISO(d.hora_fin) };
-  const { error } = await supabase.from('participacion').upsert(fila);
-  if (ok(error, 'Participación guardada')) { e.target.reset(); cargarParticipaciones(); }
-});
-
-$('tablaPart').addEventListener('click', async (e) => {
-  const idComp = Number($('selComp').value);
-  if (e.target.dataset.borrar) {
-    if (!confirm('¿Borrar esta participación y sus tramos?')) return;
-    const { error } = await supabase.from('participacion').delete()
-      .eq('id_comp', idComp).eq('id_dep', e.target.dataset.borrar);
-    if (ok(error, 'Borrada')) cargarParticipaciones();
-  }
-  if (e.target.dataset.tramos) {
-    partActual = { id_dep: e.target.dataset.tramos, id_comp: idComp, nombre: e.target.dataset.nombre };
-    $('tituloTramos').textContent = 'Tramos de ' + partActual.nombre;
-    $('bloqueTramos').classList.remove('hidden');
-    cargarTramos();
-  }
-});
-
-// ---------- TRAMOS ----------
-async function cargarTramos() {
-  if (!partActual) return;
-  const { data, error } = await supabase.from('tramo').select('*')
-    .eq('id_comp', partActual.id_comp).eq('id_dep', partActual.id_dep).order('hora_entrada');
-  if (!ok(error)) return;
-  $('tablaTramo').innerHTML = data.map(t => `<tr>
-    <td>${esc(t.nombre_ej)}</td><td>${hora(t.hora_entrada)}</td><td>${hora(t.hora_salida)}</td><td>${esc(t.tiempo_ej)}</td>
-    <td><button class="del" data-ej="${esc(t.nombre_ej)}">Borrar</button></td></tr>`).join('');
-}
-$('formTramo').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const d = datos(e.target);
-  const fila = { ...d, id_dep: partActual.id_dep, id_comp: partActual.id_comp,
-    hora_entrada: toISO(d.hora_entrada), hora_salida: toISO(d.hora_salida) };
-  const { error } = await supabase.from('tramo').upsert(fila);
-  if (ok(error, 'Tramo guardado')) { e.target.reset(); cargarTramos(); }
-});
-$('tablaTramo').addEventListener('click', async (e) => {
-  const ej = e.target.dataset.ej; if (!ej) return;
-  const { error } = await supabase.from('tramo').delete()
-    .eq('id_comp', partActual.id_comp).eq('id_dep', partActual.id_dep).eq('nombre_ej', ej);
-  if (ok(error, 'Tramo borrado')) cargarTramos();
-});
+// ===== Navegación =====
+function irA() { const h = location.hash.slice(1); vista = VISTAS[h] ? h : "panel"; render(); }
+document.querySelectorAll("#nav a").forEach(a => a.onclick = () => location.hash = a.dataset.v);
+$("#selAtleta").onchange = (e) => { dni = e.target.value; fechaMarca = null; render(); };
+window.addEventListener("hashchange", irA);
+cargarAtletas().then(irA).catch(e => $("#main").innerHTML = `<div class="card">No se pudo conectar con Supabase: ${esc(e.message)}</div>`);
 </script>
 </body>
 </html>
