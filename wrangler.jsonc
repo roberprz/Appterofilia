@@ -2,6 +2,8 @@
   // Publicación en Cloudflare: sirve index.html como web estática
   "name": "appterofilia",
   "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": true,
   "assets": {
     "directory": "./"
   }
