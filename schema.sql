@@ -16,6 +16,7 @@ create table public.lesion (
   dni text not null references public.atleta(dni) on delete cascade,
   fecha_lesion date not null,
   tipo_lesion text not null,
+  estado text not null default 'Activa' check (estado in ('Activa','Resuelta')),
   primary key (dni, fecha_lesion)
 );
 
@@ -27,24 +28,25 @@ create table public.pesaje (
   primary key (dni, fecha_pesaje)
 );
 
--- ATLETA 1 -- REALIZA -- N EJERCICIOS
-create table public.ejercicios (
-  id_ejercicio bigint generated always as identity primary key,
-  dni text not null references public.atleta(dni) on delete cascade,
-  movimientos_olimpicos text,
-  basicos_accesorios text,
-  rpe smallint check (rpe between 1 and 10)
-);
-
--- EJERCICIOS 1 -- CONTIENE -- N SESIONES
+-- ATLETA 1 -- REALIZA -- N SESIONES
 create table public.sesiones (
-  id_sesion bigint generated always as identity primary key,
   dni text not null references public.atleta(dni) on delete cascade,
-  id_ejercicio bigint references public.ejercicios(id_ejercicio) on delete set null,
   dia date not null,
   asistencia boolean not null default true,
   duracion integer,
-  orientacion text
+  orientacion text,
+  primary key (dni, dia)
+);
+
+-- SESIONES 1 -- CONTIENE -- N EJERCICIOS
+create table public.ejercicios (
+  dni text not null,
+  dia date not null,
+  tipo_movimiento text not null,
+  series smallint,
+  rpe smallint check (rpe between 1 and 12),
+  primary key (dni, dia, tipo_movimiento),
+  foreign key (dni, dia) references public.sesiones(dni, dia) on delete cascade
 );
 
 -- ATLETA 1 -- REALIZA -- N TOMA DE MARCAS

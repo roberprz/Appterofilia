@@ -155,7 +155,7 @@ function head(kicker, title, actions = "") {
 }
 
 // ===== Estado =====
-let atletas = [], dni = null, vista = "panel", fechaMarca = null;
+let atletas = [], dni = null, vista = "panel", fechaMarca = null, diaSesion = null;
 
 async function cargarAtletas() {
   atletas = await sel("atleta", "order=nombre_apellidos");
@@ -179,7 +179,7 @@ const VISTAS = {
     const [pes, marcas, ses, les] = await Promise.all([
       sel("pesaje", q + "&order=fecha_pesaje.desc&limit=2"),
       sel("toma_marcas", q + "&order=fecha_realizacion.desc&limit=1"),
-      sel("sesiones", q + "&select=*,ejercicios(movimientos_olimpicos,basicos_accesorios,rpe)&order=dia.desc"),
+      sel("sesiones", q + "&select=*,ejercicios(tipo_movimiento,series,rpe)&order=dia.desc"),
       sel("lesion", q + "&order=fecha_lesion.desc"),
     ]);
     const p = pes[0], var_ = pes[1] ? p.peso - pes[1].peso : null, m = marcas[0];
@@ -195,7 +195,7 @@ const VISTAS = {
       </div>
       <div style="display:grid;grid-template-columns:auto auto;column-gap:40px;row-gap:8px;font-size:13px">
         <div class="muted">DNI <span class="key">(clave)</span></div><div style="font-weight:600">${esc(a.dni)}</div>
-        <div class="muted">Lesiones registradas</div><div style="font-weight:700;color:var(--red)">${les.length}</div>
+        <div class="muted">Lesiones activas</div><div style="font-weight:700;color:var(--red)">${les.filter(l => l.estado === "Activa").length}</div>
       </div>
     </section>
     <section class="kpis">
@@ -212,44 +212,57 @@ const VISTAS = {
       </section>
       <section class="card" style="flex:2 1 320px;display:flex;flex-direction:column;gap:12px">
         <div class="row" style="justify-content:space-between;align-items:center"><h2>Lesiones</h2><a href="#pesaje">Historial</a></div>
-        ${les.length ? les.slice(0, 3).map((l, i) => `<div class="les ${i === 0 ? "act" : ""}"><div class="t">${i === 0 ? "MÁS RECIENTE" : "ANTERIOR"} · ${fecha(l.fecha_lesion)}</div><div class="n">${esc(l.tipo_lesion)}</div></div>`).join("") : `<div class="empty">Sin lesiones registradas.</div>`}
+        ${les.length ? les.slice(0, 3).map(tarjetaLesion).join("") : `<div class="empty">Sin lesiones registradas.</div>`}
       </section>
     </div>`;
   },
 
   async sesiones() {
     const q = `dni=eq.${encodeURIComponent(dni)}`;
-    const [ses, ejs] = await Promise.all([
-      sel("sesiones", q + "&select=*,ejercicios(movimientos_olimpicos,basicos_accesorios,rpe)&order=dia.desc"),
-      sel("ejercicios", q + "&order=id_ejercicio"),
-    ]);
-    const nombreEj = (e) => [e.movimientos_olimpicos, e.basicos_accesorios].filter(Boolean).join(" + ");
+    const ses = await sel("sesiones", q + "&select=*,ejercicios(tipo_movimiento,series,rpe)&order=dia.desc");
+    if (!ses.find(x => x.dia === diaSesion)) diaSesion = ses[0]?.dia || null;
+    const cur = ses.find(x => x.dia === diaSesion);
+    let detalle = `<section class="card"><div class="empty">Todavía no hay sesiones. Crea la primera con el formulario.</div></section>`;
+    if (cur) {
+      const ejs = (cur.ejercicios || []).sort((x, y) => x.tipo_movimiento.localeCompare(y.tipo_movimiento));
+      detalle = `<section class="card">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <div><div class="kicker">SESIÓN DEL ATLETA · DNI ${esc(dni)} · ${fecha(cur.dia)}</div>
+          <h2 style="margin-top:6px">${esc(cur.orientacion) || "Sesión"}</h2></div>
+          <span class="${cur.asistencia ? "ok" : "ko"}">${cur.asistencia ? "Asistió" : "Falta"}</span>
+        </div>
+        <div class="kpis" style="margin-top:16px">
+          <div class="kpi"><div class="l">ORIENTACIÓN</div><div class="v" style="font-size:26px">${esc(cur.orientacion) || "—"}</div></div>
+          <div class="kpi"><div class="l">DURACIÓN</div><div class="v" style="font-size:26px">${cur.duracion ? cur.duracion + " min" : "—"}</div></div>
+          <div class="kpi"><div class="l">RPE MEDIO</div><div class="v" style="font-size:26px">${rpeMedio(cur)}</div></div>
+        </div>
+        <h2 style="margin-top:20px">Ejercicios de la sesión</h2>
+        ${cur.asistencia ? `
+        <div class="scroll"><table><thead><tr><th>Tipo de movimiento</th><th>Series</th><th>RPE (1–12)</th></tr></thead><tbody>
+        ${ejs.map(e => `<tr><td>${esc(e.tipo_movimiento)}</td><td>${e.series ?? "—"}</td><td>${e.rpe ?? "—"}</td></tr>`).join("") || `<tr><td colspan="3" class="empty">Sin ejercicios en esta sesión.</td></tr>`}
+        </tbody></table></div>
+        <form class="inline" onsubmit="guardarEjercicio(event)">
+          <div class="f" style="flex:1 1 200px"><label>Tipo de movimiento</label><input name="tipo_movimiento" required placeholder="Arrancada, sentadilla trasera…"></div>
+          <div class="f"><label>Series</label><input name="series" type="number" min="1" style="width:90px"></div>
+          <div class="f"><label>RPE (1–12)</label><input name="rpe" type="number" min="1" max="12" style="width:90px"></div>
+          <button class="btn">+ Añadir ejercicio</button>
+        </form>` : `<div class="empty">El atleta no asistió a esta sesión: no hay ejercicios registrados.</div>`}
+        <p class="muted" style="margin:12px 0 0">RPE = esfuerzo percibido (escala 1–12) registrado por el atleta al terminar cada ejercicio.</p>
+      </section>`;
+    }
     return head("ATLETA · SESIONES", "Sesiones y ejercicios") + `
     <section class="card">
-      <h2>Sesiones</h2>
-      ${tablaSesiones(ses)}
-      <form class="inline" onsubmit="guardarSesion(event)">
+      <h2>Nueva sesión</h2>
+      <form class="inline" style="margin-top:8px" onsubmit="guardarSesion(event)">
         <div class="f"><label>Día</label><input name="dia" type="date" required></div>
         <div class="f"><label>Orientación</label><input name="orientacion" placeholder="Técnica arrancada"></div>
         <div class="f"><label>Duración (min)</label><input name="duracion" type="number" min="0" style="width:110px"></div>
         <div class="f"><label>Asistencia</label><select name="asistencia"><option value="true">Asistió</option><option value="false">Falta</option></select></div>
-        <div class="f"><label>Ejercicio</label><select name="id_ejercicio"><option value="">—</option>${ejs.map(e => `<option value="${e.id_ejercicio}">${esc(nombreEj(e))}</option>`).join("")}</select></div>
         <button class="btn">+ Nueva sesión</button>
       </form>
     </section>
-    <section class="card">
-      <h2>Ejercicios</h2>
-      <div class="scroll"><table><thead><tr><th>Movimientos olímpicos</th><th>Básicos y accesorios</th><th>RPE (1–10)</th></tr></thead><tbody>
-      ${ejs.map(e => `<tr><td>${esc(e.movimientos_olimpicos) || "—"}</td><td>${esc(e.basicos_accesorios) || "—"}</td><td>${e.rpe ?? "—"}</td></tr>`).join("") || `<tr><td colspan="3" class="empty">Sin ejercicios.</td></tr>`}
-      </tbody></table></div>
-      <form class="inline" onsubmit="guardarEjercicio(event)">
-        <div class="f"><label>Movimiento olímpico</label><select name="movimientos_olimpicos"><option value="">—</option><option>Arrancada</option><option>Dos tiempos</option><option>Cargada</option><option>Envión</option></select></div>
-        <div class="f"><label>Básico / accesorio</label><input name="basicos_accesorios" placeholder="Squat, deadlift, row…"></div>
-        <div class="f"><label>RPE (1–10)</label><input name="rpe" type="number" min="1" max="10" style="width:90px"></div>
-        <button class="btn">+ Añadir ejercicio</button>
-      </form>
-      <p class="muted" style="margin:12px 0 0">RPE = esfuerzo percibido (escala 1–10).</p>
-    </section>`;
+    <div class="tabs">${ses.map(x => `<button class="tab ${x.dia === diaSesion ? "on" : ""}" onclick="diaSesion='${x.dia}';render()">${diaCorto(x.dia)}</button>`).join("")}</div>
+    ${detalle}`;
   },
 
   async marcas() {
@@ -310,19 +323,27 @@ const VISTAS = {
         <form class="inline" style="margin-top:0" onsubmit="guardarLesion(event)">
           <div class="f"><label>Fecha de la lesión</label><input name="fecha_lesion" type="date" required></div>
           <div class="f" style="flex:1"><label>Tipo de lesión</label><input name="tipo_lesion" required></div>
+          <div class="f"><label>Estado</label><select name="estado"><option>Activa</option><option>Resuelta</option></select></div>
           <button class="btn">Registrar</button>
         </form>
-        ${les.map((l, i) => `<div class="les ${i === 0 ? "act" : ""}"><div class="t">${fecha(l.fecha_lesion)}</div><div class="n">${esc(l.tipo_lesion)}</div></div>`).join("") || `<div class="empty">Sin lesiones registradas.</div>`}
+        ${les.map(l => `<div class="row" style="align-items:center;gap:10px"><div style="flex:1">${tarjetaLesion(l)}</div><button class="btn sec" onclick="cambiarEstado('${l.fecha_lesion}','${l.estado === "Activa" ? "Resuelta" : "Activa"}')">${l.estado === "Activa" ? "Marcar resuelta" : "Reactivar"}</button></div>`).join("") || `<div class="empty">Sin lesiones registradas.</div>`}
       </section>
     </div>`;
   },
 };
 
+function rpeMedio(s) {
+  const r = (s.ejercicios || []).map(e => e.rpe).filter(v => v != null);
+  return s.asistencia && r.length ? num(r.reduce((x, y) => x + y, 0) / r.length) : "—";
+}
+function tarjetaLesion(l) {
+  const act = l.estado === "Activa";
+  return `<div class="les ${act ? "act" : ""}"><div class="t">${act ? "ACTIVA" : "RESUELTA"} · ${fecha(l.fecha_lesion)}</div><div class="n">${esc(l.tipo_lesion)}</div></div>`;
+}
 function tablaSesiones(ses) {
   if (!ses.length) return `<div class="empty">Sin sesiones registradas.</div>`;
-  return `<div class="scroll"><table><thead><tr><th>Día</th><th>Orientación</th><th>Duración</th><th>Ejercicio</th><th>RPE (1–10)</th><th>Asistencia</th></tr></thead><tbody>
-  ${ses.map(s => { const e = s.ejercicios; const ej = e ? [e.movimientos_olimpicos, e.basicos_accesorios].filter(Boolean).join(" + ") : "—";
-    return `<tr><td>${diaCorto(s.dia)}</td><td>${esc(s.orientacion) || "—"}</td><td>${s.duracion ? s.duracion + " min" : "—"}</td><td>${esc(ej)}</td><td>${s.asistencia && e?.rpe ? e.rpe : "—"}</td><td><span class="${s.asistencia ? "ok" : "ko"}">${s.asistencia ? "Asistió" : "Falta"}</span></td></tr>`; }).join("")}
+  return `<div class="scroll"><table><thead><tr><th>Día</th><th>Orientación</th><th>Duración</th><th>Ejercicios</th><th>RPE medio (1–12)</th><th>Asistencia</th></tr></thead><tbody>
+  ${ses.map(s => `<tr><td>${diaCorto(s.dia)}</td><td>${esc(s.orientacion) || "—"}</td><td>${s.duracion ? s.duracion + " min" : "—"}</td><td>${(s.ejercicios || []).length || "—"}</td><td>${rpeMedio(s)}</td><td><span class="${s.asistencia ? "ok" : "ko"}">${s.asistencia ? "Asistió" : "Falta"}</span></td></tr>`).join("")}
   </tbody></table></div>`;
 }
 
@@ -331,8 +352,10 @@ const datos = (ev) => Object.fromEntries(new FormData(ev.target));
 const vacioANull = (o) => { for (const k in o) if (o[k] === "") o[k] = null; return o; };
 async function guardar(fn, okMsg) { try { await fn(); toast(okMsg); await render(); } catch (e) { toast("Error: " + e.message, true); } }
 
-window.guardarSesion = (ev) => { ev.preventDefault(); const d = vacioANull(datos(ev)); d.dni = dni; d.asistencia = d.asistencia === "true"; guardar(() => ins("sesiones", d), "Sesión guardada"); };
-window.guardarEjercicio = (ev) => { ev.preventDefault(); const d = vacioANull(datos(ev)); d.dni = dni; guardar(() => ins("ejercicios", d), "Ejercicio añadido"); };
+window.guardarSesion = (ev) => { ev.preventDefault(); const d = vacioANull(datos(ev)); d.dni = dni; d.asistencia = d.asistencia === "true";
+  guardar(async () => { await upsert("sesiones", d); diaSesion = d.dia; }, "Sesión guardada"); };
+window.guardarEjercicio = (ev) => { ev.preventDefault(); const d = vacioANull(datos(ev)); d.dni = dni; d.dia = diaSesion; guardar(() => upsert("ejercicios", d), "Ejercicio añadido"); };
+window.cambiarEstado = (f, estado) => guardar(() => upd("lesion", `dni=eq.${encodeURIComponent(dni)}&fecha_lesion=eq.${f}`, { estado }), "Lesión: " + estado.toLowerCase());
 window.guardarPesaje = (ev) => { ev.preventDefault(); const d = datos(ev); d.dni = dni; guardar(() => upsert("pesaje", d), "Pesaje registrado"); };
 window.guardarLesion = (ev) => { ev.preventDefault(); const d = datos(ev); d.dni = dni; guardar(() => upsert("lesion", d), "Lesión registrada"); };
 window.nuevaToma = (ev) => { ev.preventDefault(); const f = datos(ev).fecha;
@@ -370,7 +393,7 @@ $("#formAtleta").onsubmit = async (ev) => {
 // ===== Navegación =====
 function irA() { const h = location.hash.slice(1); vista = VISTAS[h] ? h : "panel"; render(); }
 document.querySelectorAll("#nav a").forEach(a => a.onclick = () => location.hash = a.dataset.v);
-$("#selAtleta").onchange = (e) => { dni = e.target.value; fechaMarca = null; render(); };
+$("#selAtleta").onchange = (e) => { dni = e.target.value; fechaMarca = null; diaSesion = null; render(); };
 window.addEventListener("hashchange", irA);
 cargarAtletas().then(irA).catch(e => $("#main").innerHTML = `<div class="card">No se pudo conectar con Supabase: ${esc(e.message)}</div>`);
 </script>
