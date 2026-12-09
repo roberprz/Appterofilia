@@ -177,12 +177,12 @@ const VISTAS = {
   async panel() {
     const a = atleta(), q = `dni=eq.${encodeURIComponent(dni)}`;
     const [pes, marcas, ses, les] = await Promise.all([
-      sel("pesaje", q + "&order=fecha_pesaje.desc&limit=2"),
+      sel("pesaje", q + "&order=fecha_pesaje.asc"),
       sel("toma_marcas", q + "&order=fecha_realizacion.desc&limit=1"),
       sel("sesiones", q + "&select=*,ejercicios(tipo_movimiento,series,rpe)&order=dia.desc"),
       sel("lesion", q + "&order=fecha_lesion.desc"),
     ]);
-    const p = pes[0], var_ = pes[1] ? p.peso - pes[1].peso : null, m = marcas[0];
+    const m = marcas[0];
     const asis = ses.filter(s => s.asistencia).length;
     const foto = a.foto ? `<img src="${esc(a.foto)}" alt="">` : iniciales(a.nombre_apellidos);
     return head("ATLETA", "Panel del atleta",
@@ -199,7 +199,7 @@ const VISTAS = {
       </div>
     </section>
     <section class="kpis">
-      <div class="kpi"><div class="l">ÚLTIMO PESAJE</div><div class="v">${p ? num(p.peso) + " kg" : "—"}</div><div class="s">${p ? fecha(p.fecha_pesaje) : "Sin pesajes"}${var_ != null ? " · " + (var_ > 0 ? "+" : "−") + num(Math.abs(var_)) + " kg" : ""}</div></div>
+      <div class="kpi" style="grid-column:span 2"><div class="l">EVOLUCIÓN DEL PESO</div>${graficaPeso(pes)}</div>
       <div class="kpi"><div class="l">SENTADILLA · MÁX</div><div class="v">${m ? num(m.max_carga_sentadilla) + " kg" : "—"}</div><div class="s">${m ? (m.n_intentos_sentadilla ?? 0) + " intentos · " + fecha(m.fecha_realizacion) : "Sin marcas"}</div></div>
       <div class="kpi"><div class="l">PESO MUERTO · MÁX</div><div class="v">${m ? num(m.max_carga_peso_muerto) + " kg" : "—"}</div><div class="s">${m ? (m.n_intentos_peso_muerto ?? 0) + " intentos · " + fecha(m.fecha_realizacion) : "Sin marcas"}</div></div>
       <div class="kpi"><div class="l">PRESS DE BANCA · MÁX</div><div class="v">${m ? num(m.max_carga_press_banca) + " kg" : "—"}</div><div class="s">${m ? (m.n_intentos_press_banca ?? 0) + " intentos · " + fecha(m.fecha_realizacion) : "Sin marcas"}</div></div>
@@ -332,6 +332,25 @@ const VISTAS = {
   },
 };
 
+function graficaPeso(pes) {
+  if (!pes.length) return `<div class="s" style="margin-top:8px">Sin pesajes</div>`;
+  const W = 320, H = 110, pl = 34, pr = 10, pt = 12, pb = 22;
+  const v = pes.map(p => +p.peso), mn = Math.min(...v) - 0.5, mx = Math.max(...v) + 0.5;
+  const x = i => pes.length === 1 ? (pl + W - pr) / 2 : pl + i * (W - pl - pr) / (pes.length - 1);
+  const y = n => pt + (mx - n) * (H - pt - pb) / (mx - mn);
+  const pts = v.map((n, i) => `${x(i).toFixed(1)},${y(n).toFixed(1)}`).join(" ");
+  const ult = v[v.length - 1], dif = v.length > 1 ? ult - v[v.length - 2] : null;
+  return `<div style="display:flex;align-items:baseline;gap:10px;margin-top:6px"><span style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:30px;color:var(--navy)">${num(ult)} kg</span><span class="s">${dif == null ? "" : (dif > 0 ? "+" : dif < 0 ? "−" : "") + num(Math.abs(dif)) + " kg"}</span></div>
+  <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Evolución del peso">
+    <text x="${pl - 6}" y="${y(mx - 0.5) + 4}" text-anchor="end" font-size="10" fill="#5B6170">${num(mx - 0.5)}</text>
+    <text x="${pl - 6}" y="${y(mn + 0.5) + 4}" text-anchor="end" font-size="10" fill="#5B6170">${num(mn + 0.5)}</text>
+    <line x1="${pl}" x2="${W - pr}" y1="${H - pb}" y2="${H - pb}" stroke="#E7E3DA"/>
+    <polyline points="${pts}" fill="none" stroke="#1F7A6C" stroke-width="2.5" stroke-linejoin="round"/>
+    ${v.map((n, i) => `<circle cx="${x(i)}" cy="${y(n)}" r="3.5" fill="#1F7A6C"><title>${fecha(pes[i].fecha_pesaje)}: ${num(n)} kg</title></circle>`).join("")}
+    <text x="${x(0)}" y="${H - 6}" text-anchor="start" font-size="10" fill="#5B6170">${fecha(pes[0].fecha_pesaje).slice(0, 5)}</text>
+    ${pes.length > 1 ? `<text x="${x(v.length - 1)}" y="${H - 6}" text-anchor="end" font-size="10" fill="#5B6170">${fecha(pes[v.length - 1].fecha_pesaje).slice(0, 5)}</text>` : ""}
+  </svg>`;
+}
 function rpeMedio(s) {
   const r = (s.ejercicios || []).map(e => e.rpe).filter(v => v != null);
   return s.asistencia && r.length ? num(r.reduce((x, y) => x + y, 0) / r.length) : "—";
